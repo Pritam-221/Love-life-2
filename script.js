@@ -40,7 +40,8 @@ const cloud=art(256,128,g=>{for(let i=0;i<40;i++){const a=45+R()*166,b=55+R()*30
 const tree=art(256,256,g=>{g.strokeStyle='#4a2430';g.lineCap='round';for(const[a,b,w]of[[128,110,16],[70,120,8],[190,105,8]]){g.lineWidth=w;g.beginPath();g.moveTo(128,256);g.quadraticCurveTo(128,180,a,b);g.stroke()}for(let i=0;i<900;i++){const a=R()*6.3,d=Math.sqrt(R());g.fillStyle=`hsl(${335+R()*20} 75% ${62+R()*25-d*5}%)`;g.beginPath();g.arc(128+Math.cos(a)*d*110,95+Math.sin(a)*d*70,3+R()*6,0,7);g.fill()}});
 const pine=art(128,256,g=>{for(let i=0;i<9;i++){const y=20+i*24,w=14+i*6;g.fillStyle=`hsl(280 22% ${16+i}%)`;g.beginPath();g.moveTo(64,y-20);g.lineTo(64+w,y+30);g.lineTo(64-w,y+30);g.fill()}});
 const lotus=art(256,160,g=>{g.fillStyle='#2f6b3a';g.beginPath();g.ellipse(128,128,120,30,0,0,7);g.fill();for(const[n,len,sp,a,b]of[[7,100,1.35,'#ffd0e0','#d9467f'],[5,85,.8,'#ffe6ee','#f27aa6'],[3,60,.35,'#fff4f6','#ff9dbd']])for(let i=0;i<n;i++)petal(g,128,128,(i/(n-1)-.5)*2*sp,len,30,a,b);disc(g,128,112,12,'#ffe27a','#d99a1b','#8a5a00')});
-const big=art(768,480,g=>{g.scale(3,3);g.drawImage(lotus,0,0)});
+const leaf=art(64,64,g=>petal(g,32,58,0,54,26,'#fff0f6','#f0568f'));
+const swirl=Array.from({length:150},()=>({a:R()*6.2832,r:.3+R()*.85,z:R()*20,s:.5+R(),v:.5+R()}));
 for(let i=0;i<260;i++){const z=-4+Math.pow(R(),1.4)*46;items.push({x:river(z)+(R()-.5)*3.2,z,f:lotus,h:.12+R()*.16,p:R()*9,g:false,l:1})}
 for(let i=0;i<320;i++){const z=18+R()*38,side=i%2?1:-1;items.push({x:river(z)+side*(7+R()*9+z*.1),z,f:pine,h:2.5+R()*4,p:R()*9,g:false,t:1})}
 for(let i=0;i<150;i++){const z=R()*48,side=i%2?1:-1;items.push({x:river(z)+side*(5+R()*16),z,f:i%3?tree:pine,h:2+R()*2,p:R()*9,g:false,t:1})}
@@ -87,13 +88,24 @@ else{const z=Math.min(110,F*.55/d),f=.18+.82*Math.abs(Math.cos(t*7+b.p));x.save(
 if(day<.97){x.globalCompositeOperation='multiply';x.fillStyle=lin(x,hz-H*.12,hz,'#fff',css([60+195*day,70+185*day,140+115*day]));x.fillRect(0,hz-H*.12,W,H);x.globalCompositeOperation='source-over'}
 for(const[a,b,p]of dust)glow(a*W+Math.sin(t*.5+p)*18,((b-t*.012)%1+1)%1*H,4+Math.sin(t*3+p)*2,'rgba(255,235,160,.9)');
 for(const[a,b,k,p]of lamps){const px=a*W+Math.sin(t*.4+p)*14,py=(((b-t*.018*k)%1+1)%1)*H,r=5*k;glow(px,py,r*4,'rgba(255,170,70,.55)');x.fillStyle='#ffc56b';x.beginPath();x.moveTo(px-r,py-r*1.3);x.lineTo(px+r,py-r*1.3);x.lineTo(px+r*.7,py+r);x.lineTo(px-r*.7,py+r);x.fill()}
-const n=cur===0&&!calm?Math.max(0,Math.min(1,T-8,11.3-T)):0;
-if(n){const z=1+ease((T-8)/3.3)*.7,w=W*1.25*z;x.globalAlpha=n;x.fillStyle=lin(x,0,H,'#c9657f','#173d2a');x.fillRect(0,0,W,H);glow(W*.5,H*.45,W*.9,'rgba(255,200,130,.9)');
-for(const[a,b,r]of[[.15,.78,.5],[.85,.7,.4],[.5,.62,.75]]){x.fillStyle='#2f7a3e';x.beginPath();x.ellipse(a*W,b*H,r*W*z,r*W*.3*z,0,0,7);x.fill()}x.drawImage(big,(W-w)/2,H*.62-w*.52,w,w*.625);x.globalAlpha=1}
+/* 3D dive: a swirling tunnel of water and petals */
+if(cur===0&&!calm&&T>8&&T<12.1){const p=Math.min(1,(T-8)/4),go=p*6+p*p*14,f=Math.min(W,H)*.9,wrap=z=>((z%20)+20)%20+.4,
+C=z=>[W/2+Math.sin(z*.28+go*.35)*z*W*.006,H*.52+Math.cos(z*.22+go*.3)*z*H*.003],mix=(a,b)=>css(rgb(a).map((v,i)=>v+(rgb(b)[i]-v)*p)),fade=z=>Math.min(1,(20.4-z)/7,(z-.4)*1.5);
+const[ex,ey]=C(18),bg=x.createRadialGradient(ex,ey,0,ex,ey,Math.hypot(W,H)*.75);bg.addColorStop(0,mix('#ffd9b0','#bdf5e4'));bg.addColorStop(.22,mix('#b45a86','#2a8c8a'));bg.addColorStop(1,mix('#1c0c30','#04181f'));
+x.save();x.globalAlpha=ease(T-8);x.fillStyle=bg;x.fillRect(0,0,W,H);const A=x.globalAlpha;
+x.globalCompositeOperation='lighter';
+for(let i=0;i<22;i++){const z=wrap(i*20/22-go),[a,b]=C(z),r=f*1.1/z;x.beginPath();for(let k=0;k<=48;k++){const q=k/48*6.2832,w=r*(1+.08*Math.sin(q*5+t*3+i)+.04*Math.sin(q*9-t*4));x[k?'lineTo':'moveTo'](a+Math.cos(q)*w,b+Math.sin(q)*w*1.15)}
+x.strokeStyle=`hsl(${330-160*p+(i%3)*14} 90% 72%)`;x.globalAlpha=A*.16*fade(z);x.lineWidth=Math.min(34,f*.07/z);x.stroke();x.globalAlpha=A*.6*fade(z);x.lineWidth=Math.min(4,f*.008/z);x.stroke()}
+x.globalCompositeOperation='source-over';
+for(const o of swirl.map(o=>({o,z:wrap(o.z-go*1.25)})).sort((a,b)=>b.z-a.z)){const{o:s,z}=o,[a,b]=C(z),q=s.a+go*.18+z*.09,px=a+Math.cos(q)*s.r*f/z,py=b+Math.sin(q)*s.r*f*1.15/z,d=Math.min(110,f*.14*s.s/z);
+x.save();x.translate(px,py);x.rotate(q+t*s.v);x.scale(1,.25+.75*Math.abs(Math.cos(t*2.5*s.v+s.a*7)));x.globalAlpha=A*Math.max(0,fade(z));x.drawImage(leaf,-d/2,-d/2,d,d);x.restore()}
+x.globalCompositeOperation='lighter';x.globalAlpha=A;glow(ex,ey,f*(.12+p*p*p*1.1),'rgba(190,255,235,.6)');x.restore()}
 const u=cur===0&&!calm?Math.max(0,Math.min(1,T-11,14-T)):0;
 if(u){x.globalAlpha=u;x.fillStyle=lin(x,0,H,'#8fd6c4','#06262e');x.fillRect(0,0,W,H);x.fillStyle='rgba(220,255,240,.12)';for(let i=0;i<6;i++){const a=i*W/5+Math.sin(t+i)*20;x.beginPath();x.moveTo(a,0);x.lineTo(a+25,0);x.lineTo(a-60,H);x.lineTo(a-130,H);x.fill()}
 x.strokeStyle='#14534a';x.lineWidth=4;for(let i=0;i<40;i++){const a=i*W/38;x.beginPath();x.moveTo(a,H);x.quadraticCurveTo(a+Math.sin(t+i)*30,H*.8,a+Math.sin(t*1.3+i)*20,H*(.45+.3*((i*.37)%1)));x.stroke()}
-for(const[a,b,k,p]of koi.concat(koi.map(([a,b,k,p])=>[a+.47,(b+.31)%1,k*.6,p+2]))){x.save();x.translate(((a+t*.07*k)%1.2)*W-40,b*H+Math.sin(t+p)*12);x.scale(k,k);x.fillStyle='#fff1e6';x.beginPath();x.ellipse(0,0,24,8,0,0,7);x.fill();const w=Math.sin(t*9+p)*7;x.beginPath();x.moveTo(-20,0);x.quadraticCurveTo(-40,w-14,-48,w);x.quadraticCurveTo(-40,w+14,-20,0);x.fill();x.fillStyle='#f4622a';x.beginPath();x.ellipse(6,-2,11,5,0,0,7);x.fill();x.restore()}x.globalAlpha=1}})();
+for(const[a,b,k,p]of koi.concat(koi.map(([a,b,k,p])=>[a+.47,(b+.31)%1,k*.6,p+2]))){x.save();x.translate(((a+t*.07*k)%1.2)*W-40,b*H+Math.sin(t+p)*12);x.scale(k,k);x.fillStyle='#fff1e6';x.beginPath();x.ellipse(0,0,24,8,0,0,7);x.fill();const w=Math.sin(t*9+p)*7;x.beginPath();x.moveTo(-20,0);x.quadraticCurveTo(-40,w-14,-48,w);x.quadraticCurveTo(-40,w+14,-20,0);x.fill();x.fillStyle='#f4622a';x.beginPath();x.ellipse(6,-2,11,5,0,0,7);x.fill();x.restore()}
+for(const o of swirl){const k=.35+o.s*o.r,px=((o.a/6.2832)*W+Math.sin(t*2+o.z)*8*k+W)%W,py=H-((o.z/20*H+t*70*k)%H),r=5*k*k+1;x.beginPath();x.arc(px,py,r,0,7);x.fillStyle='rgba(200,255,240,.12)';x.fill();x.lineWidth=1;x.strokeStyle='rgba(225,255,248,.6)';x.stroke();x.fillStyle='#fff';x.fillRect(px-r*.45,py-r*.45,r*.3,r*.3)}
+x.globalAlpha=1}})();
 }
 /* portrait made of lights rising from the water */
 let raf;function portrait(){const c=$('#fly'),x=c.getContext('2d'),img=$('#real');img.style.opacity=0;c.style.opacity=1;c.width=600;c.height=900;
