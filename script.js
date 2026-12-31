@@ -46,12 +46,6 @@ for(let i=0;i<320;i++){const z=18+R()*38,side=i%2?1:-1;items.push({x:river(z)+si
 for(let i=0;i<150;i++){const z=R()*48,side=i%2?1:-1;items.push({x:river(z)+side*(5+R()*16),z,f:i%3?tree:pine,h:2+R()*2,p:R()*9,g:false,t:1})}
 for(let i=0;i<90;i++){const z=-4+R()*30;items.push({x:river(z)+(R()-.5)*2.4,z,f:lotus,h:.3+R()*.35,p:R()*9,g:false,l:1})}
 const lamps=Array.from({length:22},()=>[R(),R(),.5+R(),R()*9]),koi=Array.from({length:14},()=>[R(),.3+R()*.6,.6+R()*.8,R()*9]);
-/* artwork from every-light-valley by @arpita_techai */
-const pic=(f,then)=>{const i=new Image();i.onload=()=>then&&then(i);i.src=f;return i},paintOn=(c,fn)=>{const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);fn(g,c)};
-const skyP=pic('sky.jpg'),lampP=pic('lantern.png'),flyP=pic('butterfly.png');
-pic('lotus.png',i=>{paintOn(lotus,g=>g.drawImage(i,0,-48,256,256));paintOn(big,g=>g.drawImage(i,0,-48,256,256))});
-pic('cosmos.png',i=>[6].forEach(n=>paintOn(flowers[n],g=>{g.strokeStyle='#2f6b32';g.lineWidth=8;g.beginPath();g.moveTo(128,512);g.quadraticCurveTo(108,330,128,130);g.stroke();g.drawImage(i,28,30,200,200)})));
-pic('cherry.png',i=>paintOn(tree,g=>{g.strokeStyle='#3d1c28';g.lineCap='round';for(const[a,b,w]of[[128,100,16],[60,120,8],[196,110,8]]){g.lineWidth=w;g.beginPath();g.moveTo(128,256);g.quadraticCurveTo(128,175,a,b);g.stroke()}for(let n=0;n<520;n++){const a=R()*6.3,d=Math.sqrt(R()),z=12+R()*14;g.drawImage(i,128+Math.cos(a)*d*112-z/2,95+Math.sin(a)*d*72-z/2,z,z)}}));
 /* mountains as real 3D faces: [x, z, height, radius] */
 const faces=[];for(const[mx,mz,mh,mr]of[[-22,66,13,15],[24,70,15,16],[-9,72,10,12],[5,60,18,13],[40,62,9,14],[-42,60,10,16]]){const P=[mx,mh,mz],b=Array.from({length:9},(_,i)=>{const a=i/9*6.283-1.5708,r=mr*(.8+R()*.4);return[mx+Math.cos(a)*r,0,mz+Math.sin(a)*mr]});
 b.forEach((p,i)=>{const q=b[(i+1)%9],lit=Math.round(30+18*Math.cos(i/9*6.283+2)),mix=v=>P.map((c,k)=>c+(v[k]-c)*.3);faces.push({z:(p[2]+q[2])/2,pts:[P,p,q],c:`hsl(300 24% ${lit}%)`},{z:(p[2]+q[2])/2-.1,pts:[P,mix(p),mix(q)],c:`hsl(18 75% ${lit+34}%)`})})}
@@ -67,8 +61,6 @@ const cam=([a,b,c])=>[(a-cx)*cs-(c-cz)*sn,b-cy,(a-cx)*sn+(c-cz)*cs],scr=([a,b,c]
 const poly=(pts,fill)=>{const v=pts.map(cam),o=[];v.forEach((a,i)=>{const b=v[(i+1)%v.length];if(a[2]>.6)o.push(a);if((a[2]>.6)!==(b[2]>.6)){const k=(.6-a[2])/(b[2]-a[2]);o.push(a.map((n,j)=>n+(b[j]-n)*k))}});if(o.length<3)return;x.beginPath();o.forEach((p,i)=>x[i?'lineTo':'moveTo'](...scr(p)));x.closePath();x.fillStyle=x.strokeStyle=fill;x.fill();x.lineWidth=.7;x.stroke()};
 now.forEach((c,i)=>c.forEach((v,k)=>c[k]+=(goal[i][k]-v)*.03));const day=Math.max(0,Math.min(1,(now[1][0]+now[1][1]+now[1][2])/500));
 const s=x.createLinearGradient(0,0,0,hz);now.forEach((c,i)=>s.addColorStop(i/2,css(c)));x.fillStyle=s;x.fillRect(0,0,W,H);
-if(skyP.complete&&skyP.naturalWidth){const h=hz*1.12,w=h*skyP.naturalWidth/skyP.naturalHeight,sun=W*.55-yaw*F;x.drawImage(skyP,Math.min(0,Math.max(W-w,sun-w*.5)),hz-h*.89,w,h);
-x.globalAlpha=Math.min(.8,Math.max(0,(1-day)*1.1));x.fillStyle=s;x.fillRect(0,0,W,hz)}
 x.fillStyle='#fff';for(const[a,b,r,p]of stars){x.globalAlpha=(1-day)*(.5+.5*Math.sin(t*2+p));x.fillRect(a*W,b*H,r,r)}
 glow(W*.8-yaw*F,H*.17,H*.2,day>.4?'rgba(255,240,200,.95)':'rgba(220,230,255,.8)');x.globalAlpha=.15+day*.7;for(const[a,b,k]of clouds)x.drawImage(cloud,((a+t*.006-yaw*.3+2)%1)*(W+300)-260,b*H,230*k,100*k);
 const arc=ease((T-2)/7);x.globalAlpha=plain?0:.75*day*day;x.lineWidth=F*.9/(75-cz);['#ff3b4e','#ff8c1a','#ffe22e','#43d65c','#2fa8ff','#4a55e0','#9a4be0'].forEach((c,i)=>{x.strokeStyle=c;x.beginPath();for(let k=0;k<=50*arc;k++){const a=Math.PI*(1-k/50),r=30-i*.85,p=cam([Math.cos(a)*r,Math.sin(a)*r,75]);x[k?'lineTo':'moveTo'](...scr(p))}x.stroke()});x.globalAlpha=1;
@@ -91,10 +83,10 @@ for(const b of bugs){const v=cam([(b.x-.5)*11+Math.sin(t*b.v*40+b.p)*2,.8+(1-b.y
 q.sort((a,b)=>b.d-a.d);
 for(const{d,v,o,b}of q){const[px,py]=scr(v);
 if(o){const grow=ease((T-1-o.p*.5-o.z*.05)/(o.g?2:4.5)),bloom=ease((T-3-o.p*.6)/4);if(!grow)continue;const h=F*o.h*grow/d,w=o.g?h*1.6:o.l?h*1.6:o.f===tree?h:h/2*(o.t?1:.25+.75*bloom);x.save();x.translate(px,py);x.rotate(Math.sin(t*1.4+o.p)*.06);x.drawImage(o.f,-w/2,-h,w,h);x.restore()}
-else if(flyP.complete&&flyP.naturalWidth){const z=Math.min(120,F*.6/d),f=.2+.8*Math.abs(Math.cos(t*7+b.p));x.save();x.translate(px,py);x.rotate(Math.sin(t+b.p)*.25);x.scale(f,1);x.drawImage(flyP,-z/2,-z/2,z,z);x.restore()}}
+else{const z=Math.min(110,F*.55/d),f=.18+.82*Math.abs(Math.cos(t*7+b.p));x.save();x.translate(px,py);x.rotate(.25+Math.sin(t+b.p)*.2);for(const n of[-1,1]){x.save();x.scale(n*f,1);x.drawImage(b.w,0,-z*.6,z*.8,z);x.restore()}x.fillStyle='#1c0d12';x.beginPath();x.ellipse(0,0,z*.035,z*.25,0,0,7);x.fill();x.restore()}}
 if(day<.97){x.globalCompositeOperation='multiply';x.fillStyle=lin(x,hz-H*.12,hz,'#fff',css([60+195*day,70+185*day,140+115*day]));x.fillRect(0,hz-H*.12,W,H);x.globalCompositeOperation='source-over'}
 for(const[a,b,p]of dust)glow(a*W+Math.sin(t*.5+p)*18,((b-t*.012)%1+1)%1*H,4+Math.sin(t*3+p)*2,'rgba(255,235,160,.9)');
-for(const[a,b,k,p]of lamps){const px=a*W+Math.sin(t*.4+p)*14,py=(((b-t*.018*k)%1+1)%1)*H,r=5*k;glow(px,py,r*4,'rgba(255,170,70,.55)');if(lampP.complete&&lampP.naturalWidth)x.drawImage(lampP,px-r*2.6,py-r*2.6,r*5.2,r*5.2)}
+for(const[a,b,k,p]of lamps){const px=a*W+Math.sin(t*.4+p)*14,py=(((b-t*.018*k)%1+1)%1)*H,r=5*k;glow(px,py,r*4,'rgba(255,170,70,.55)');x.fillStyle='#ffc56b';x.beginPath();x.moveTo(px-r,py-r*1.3);x.lineTo(px+r,py-r*1.3);x.lineTo(px+r*.7,py+r);x.lineTo(px-r*.7,py+r);x.fill()}
 const n=cur===0&&!calm?Math.max(0,Math.min(1,T-8,11.3-T)):0;
 if(n){const z=1+ease((T-8)/3.3)*.7,w=W*1.25*z;x.globalAlpha=n;x.fillStyle=lin(x,0,H,'#c9657f','#173d2a');x.fillRect(0,0,W,H);glow(W*.5,H*.45,W*.9,'rgba(255,200,130,.9)');
 for(const[a,b,r]of[[.15,.78,.5],[.85,.7,.4],[.5,.62,.75]]){x.fillStyle='#2f7a3e';x.beginPath();x.ellipse(a*W,b*H,r*W*z,r*W*.3*z,0,0,7);x.fill()}x.drawImage(big,(W-w)/2,H*.62-w*.52,w,w*.625);x.globalAlpha=1}
@@ -185,6 +177,3 @@ const ready=()=>{$('#bar').value=100;$('#enter').hidden=false};
 $('#real').onload=ready;$('#real').onerror=ready;$('#real').src='assets/her-main-photo.jpg';
 $('#enter').onclick=()=>{$('#load').hidden=true;$('#music').hidden=false;show(0)};
 
-/* plays valley.mp4 behind the opening scene if you add that file */
-const vid=$('#valley');vid.oncanplay=()=>{vid.hidden=cur!==0;vid.play().catch(()=>{})};vid.src='valley.mp4';
-new MutationObserver(()=>{vid.hidden=vid.readyState<3||!$('#s1').classList.contains('on')}).observe($('#s1'),{attributes:true});
